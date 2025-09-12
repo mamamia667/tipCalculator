@@ -27,6 +27,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
@@ -52,9 +53,11 @@ class MainActivity : ComponentActivity() {
 
 @Composable
 fun TipTimeLayout() {
+    var tipInput  by remember { mutableStateOf("")}
+    val tipPercent = tipInput.toDoubleOrNull() ?: 0.0
     var amountInput by remember { mutableStateOf("")}
     val amount = amountInput.toDoubleOrNull() ?: 0.0
-    val tip = calculateTip(amount)
+    val tip = calculateTip(amount, tipPercent)
     Column(
         modifier = Modifier
             .statusBarsPadding()
@@ -73,14 +76,22 @@ fun TipTimeLayout() {
             value = amountInput,
             onValueChange = { amountInput = it },
             label = R.string.bill_amount,
+            keyboaordOptions = KeyboardOptions.Default.copy(
+                keyboardType = KeyboardType.Number,
+                imeAction = ImeAction.Next
+            ),
             modifier = Modifier
                 .padding(bottom = 32.dp)
                 .fillMaxWidth()
         )
         EditNumberField(
-            value = "",
-            onValueChange = {  },
+            value = tipInput,
+            onValueChange = { tipInput = it },
             label = R.string.how_was_the_service,
+            keyboaordOptions = KeyboardOptions.Default.copy(
+                keyboardType = KeyboardType.Number,
+                imeAction = ImeAction.Done
+            ),
             modifier = Modifier
                 .padding(bottom = 32.dp)
                 .fillMaxWidth()
@@ -96,8 +107,10 @@ fun TipTimeLayout() {
 fun EditNumberField(
     modifier: Modifier = Modifier,
     @StringRes  label: Int,
+    keyboaordOptions: KeyboardOptions,
     value: String,
     onValueChange: (String) -> Unit)
+
 {
 
     TextField(
@@ -105,7 +118,7 @@ fun EditNumberField(
         onValueChange = onValueChange,
         label = {Text(stringResource(label))},
         singleLine = true,
-        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+        keyboardOptions = keyboaordOptions,
         modifier = modifier,
     )
 }
@@ -115,7 +128,7 @@ fun EditNumberField(
  * according to the local currency.
  * Example would be "$10.00".
  */
-private fun calculateTip(amount: Double, tipPercent: Double = 15.0): String {
+private fun calculateTip(amount: Double, tipPercent: Double ): String {
     val tip = (tipPercent / 100 ) * amount
     return NumberFormat.getCurrencyInstance().format(tip)
 }
